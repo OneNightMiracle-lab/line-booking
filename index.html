@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>จองเวลานัดหมาย</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<script>
+// ====== ตั้งค่า 3 บรรทัดนี้ตาม README ======
+const LIFF_ID = '2012841835-NKEAivqF';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwL5phYqWfw63hKHpf60fH3_VJZSmx6eZLq-7zuAf0bw2bpETvRx1Kmg0pSgbYRoyI6/exec';
+const OWNER_NAME = 'คุณมะลิ CEO';
+</script>
+<style>
+:root{--bg:#17161B;--card:#0B0B0E;--raised:#131217;--gold:#C9982E;--gold-text:#D9A845;--ink:#F2EBDD;--muted:#A7ADBD;--pink:#F29BB8;--pink-soft:#351926;--rose:#A3375F}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 100% 0%,#A3375F66,transparent 42%),var(--bg);background-attachment:fixed;color:var(--ink);font-family:'IBM Plex Sans Thai',system-ui,sans-serif;font-size:16px;line-height:1.6;border-top:4px solid var(--gold)}
+main{max-width:480px;margin:0 auto;padding:24px 20px 32px;display:flex;flex-direction:column;gap:18px}
+h1{margin:0;font-family:'Anuphan','IBM Plex Sans Thai',sans-serif;font-size:28px;line-height:36px;font-weight:600}
+.eyebrow{font-size:12px;font-weight:600;letter-spacing:.14em;color:var(--gold-text)}
+.muted{color:var(--muted);font-size:14px}
+.label{font-size:14px;font-weight:600;margin-bottom:8px;display:flex;justify-content:space-between;align-items:baseline}
+.card{background:var(--card);border:1px solid var(--gold);border-radius:22px;padding:14px 16px}
+.who{display:flex;align-items:center;gap:12px}
+.avatar{width:40px;height:40px;border-radius:9999px;background:var(--pink-soft);color:var(--pink);display:flex;align-items:center;justify-content:center;font-weight:600;flex-shrink:0}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.days button{flex:0 0 62px;height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.days .dow{font-size:12px}.days .num{font-size:18px;font-weight:600}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.slots button{height:48px;font-size:16px;font-weight:500}
+button{font-family:inherit;cursor:pointer;border-radius:9999px}
+button.pick{background:var(--raised);color:var(--ink);border:1px solid var(--gold)}
+button.pick[aria-pressed="true"]{background:linear-gradient(135deg,#B83F70,#8E2A52);color:#fff}
+button.primary{width:100%;min-height:52px;border:2px solid var(--gold);background:linear-gradient(135deg,#B83F70,#8E2A52);color:#fff;font-size:16px;font-weight:600}
+button.primary:disabled{opacity:.5;cursor:default}
+button.ghost{width:100%;min-height:48px;border:1px solid var(--gold);background:var(--card);color:var(--pink);font-size:15px;font-weight:600}
+button:focus-visible,input:focus-visible{outline:none;box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--pink)}
+input{width:100%;height:48px;padding:0 18px;font-family:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--gold);border-radius:9999px}
+input::placeholder{color:#8D93A3}
+.note{padding:10px 14px;background:var(--pink-soft);color:var(--pink);border-radius:16px;font-size:13px;line-height:20px}
+.note strong{display:block;font-weight:600}
+.tag{display:inline-block;padding:2px 12px;border-radius:9999px;background:var(--pink-soft);color:var(--pink);font-size:12px;font-weight:600}
+.title{font-family:'Anuphan',sans-serif;font-size:18px;font-weight:600;margin:6px 0 2px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.center{text-align:center;padding:48px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <section id="v-loading" class="center muted" aria-live="polite">กำลังโหลด…</section>
+
+  <section id="v-message" class="stack" hidden>
+    <div class="card stack">
+      <div><span class="tag" id="msg-tag"></span></div>
+      <div class="title" id="msg-title"></div>
+      <div class="muted" id="msg-body"></div>
+    </div>
+    <button type="button" class="primary" id="msg-primary" hidden></button>
+    <button type="button" class="ghost" id="msg-secondary" hidden></button>
+  </section>
+
+  <section id="v-book" class="stack" style="gap:18px" hidden>
+    <div>
+      <div class="eyebrow">จองเวลานัดหมาย</div>
+      <h1 id="book-title"></h1>
+      <div class="muted">เลือกวันและเวลาที่สะดวกได้เลย ครั้งละ 1 ชั่วโมง</div>
+    </div>
+    <div class="card who">
+      <div class="avatar" id="who-initial" aria-hidden="true"></div>
+      <div>
+        <div style="font-size:14px;font-weight:600" id="who-name"></div>
+        <div class="muted" style="font-size:12px">ใช้บัญชี LINE ของคุณ ไม่ต้องกรอกข้อมูลเพิ่ม</div>
+      </div>
+    </div>
+    <div class="note" id="friend-note" hidden>กรุณาเพิ่มเพื่อนบัญชีทางการของเราก่อน เพื่อรับข้อความยืนยันและแจ้งเตือนนัด</div>
+    <div>
+      <div class="label">เลือกวัน</div>
+      <div class="days" id="days"></div>
+    </div>
+    <div>
+      <div class="label"><span>เวลาที่สะดวก</span><span class="muted" style="font-size:12px;font-weight:400" id="day-label"></span></div>
+      <div class="slots" id="slots"></div>
+    </div>
+    <div>
+      <label class="label" for="topic">เรื่องที่อยากคุย</label>
+      <input id="topic" type="text" maxlength="200" placeholder="เช่น ปรึกษาโปรเจกต์ใหม่">
+    </div>
+    <div class="note"><strong>เงื่อนไขการนัด</strong><span id="rule-text"></span></div>
+    <button type="button" class="primary" id="book-btn" disabled>เลือกเวลาก่อนยืนยัน</button>
+    <button type="button" class="ghost" id="to-my">ดูนัดของฉัน</button>
+  </section>
+
+  <section id="v-my" class="stack" hidden>
+    <div>
+      <div class="eyebrow">นัดของฉัน</div>
+      <h1>นัดที่กำลังจะถึง</h1>
+      <div class="muted" id="my-strikes"></div>
+    </div>
+    <div class="stack" id="my-list"></div>
+    <button type="button" class="primary" id="to-book">จองเวลาใหม่</button>
+  </section>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const VIEWS = ['v-loading', 'v-message', 'v-book', 'v-my'];
+const state = { days: [], day: 0, slot: null, busy: false };
+
+function show(id) { VIEWS.forEach((v) => { $(v).hidden = v !== id; }); window.scrollTo(0, 0); }
+
+async function api(action, data) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ action: action, idToken: liff.getIDToken() }, data || {}))
+  });
+  const out = await res.json();
+  if (!out.ok) { const e = new Error(out.message || 'ระบบขัดข้อง'); e.code = out.error; throw e; }
+  return out;
+}
+
+function message(tag, title, body, primary, secondary) {
+  $('msg-tag').textContent = tag;
+  $('msg-title').textContent = title;
+  $('msg-body').textContent = body || '';
+  [['msg-primary', primary], ['msg-secondary', secondary]].forEach(([id, b]) => {
+    $(id).hidden = !b;
+    if (b) { $(id).textContent = b.label; $(id).onclick = b.run; }
+  });
+  show('v-message');
+}
+
+function fail(err) {
+  message('เกิดข้อผิดพลาด', err.message || 'ระบบขัดข้อง กรุณาลองใหม่อีกครั้ง', '', { label: 'กลับหน้าจอง', run: openBooking });
+}
+
+// ---------- หน้าจอง ----------
+function renderDays() {
+  const box = $('days');
+  box.replaceChildren();
+  state.days.forEach((d, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'pick';
+    b.setAttribute('aria-pressed', String(i === state.day));
+    b.setAttribute('aria-label', d.label);
+    const dow = document.createElement('span'); dow.className = 'dow'; dow.textContent = d.dow;
+    const num = document.createElement('span'); num.className = 'num'; num.textContent = d.num;
+    b.append(dow, num);
+    b.onclick = () => { state.day = i; state.slot = null; renderDays(); };
+    box.append(b);
+  });
+  renderSlots();
+}
+
+function renderSlots() {
+  const d = state.days[state.day];
+  const box = $('slots');
+  box.replaceChildren();
+  $('day-label').textContent = d ? d.label : '';
+  (d ? d.slots : []).forEach((t) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'pick'; b.textContent = t;
+    b.setAttribute('aria-pressed', String(t === state.slot));
+    b.onclick = () => { state.slot = t; renderSlots(); };
+    box.append(b);
+  });
+  const btn = $('book-btn');
+  btn.disabled = !state.slot || state.busy;
+  btn.textContent = state.slot ? 'ยืนยันการจอง · ' + d.label + ' ' + state.slot : 'เลือกเวลาก่อนยืนยัน';
+}
+
+async function openBooking() {
+  show('v-loading');
+  try {
+    const out = await api('slots');
+    const c = out.customer;
+    if (c.blocked) {
+      return message('ไม่มีสิทธิ์ทำนัด', 'บัญชีนี้จองเวลาไม่ได้แล้ว', 'เนื่องจากยกเลิกหรือผิดนัดเกิน ' + c.max + ' ครั้ง หากมีข้อสงสัย กรุณาติดต่อทีมงานทางแชต');
+    }
+    state.days = out.days; state.day = 0; state.slot = null; state.busy = false;
+    $('rule-text').textContent = 'กดยืนยันทาง LINE ก่อนเวลานัด 1 ชั่วโมง ยกเลิกหรือผิดนัดได้ไม่เกิน ' + c.max + ' ครั้ง ครั้งที่ ' + (c.max + 1) +
+      ' จะไม่มีสิทธิ์ทำนัดอีก (ตอนนี้ ' + c.strikes + ' จาก ' + c.max + ' ครั้ง)';
+    if (!out.days.length) {
+      return message('ยังไม่มีเวลาว่าง', 'ช่วงนี้คิวเต็มแล้ว', 'กรุณากลับมาดูใหม่ภายหลัง', null, { label: 'ดูนัดของฉัน', run: openMy });
+    }
+    renderDays();
+    show('v-book');
+  } catch (err) { fail(err); }
+}
+
+async function submitBooking() {
+  const d = state.days[state.day];
+  if (!d || !state.slot || state.busy) return;
+  state.busy = true; renderSlots();
+  $('book-btn').textContent = 'กำลังจอง…';
+  try {
+    const out = await api('book', { date: d.date, time: state.slot, topic: $('topic').value.trim() });
+    message('จองสำเร็จ', out.booking.when, 'เราส่งรายละเอียดไปที่แชต LINE แล้ว และจะส่งปุ่มให้กดยืนยันอีกครั้งในวันนัด',
+      { label: 'ดูนัดของฉัน', run: openMy }, { label: 'ปิดหน้านี้', run: () => liff.closeWindow() });
+  } catch (err) {
+    if (err.code === 'TAKEN') { await openBooking(); return; }
+    fail(err);
+  }
+}
+
+// ---------- นัดของฉัน ----------
+async function openMy() {
+  show('v-loading');
+  try {
+    const out = await api('my');
+    $('my-strikes').textContent = out.isOwner ? 'คุณเป็นเจ้าของปฏิทิน จึงเห็นนัดของลูกค้าทุกคน'
+      : 'ยกเลิกหรือผิดนัดไปแล้ว ' + out.customer.strikes + ' จาก ' + out.customer.max + ' ครั้ง';
+    const box = $('my-list');
+    box.replaceChildren();
+    if (!out.bookings.length) {
+      const p = document.createElement('div'); p.className = 'card muted'; p.textContent = 'ยังไม่มีนัดที่กำลังจะถึง';
+      box.append(p);
+    }
+    out.bookings.forEach((b) => {
+      const card = document.createElement('div'); card.className = 'card stack';
+      const tagWrap = document.createElement('div');
+      const tag = document.createElement('span'); tag.className = 'tag';
+      tag.textContent = b.status === 'confirmed' ? 'ยืนยันแล้ว' : 'รอยืนยัน';
+      tagWrap.append(tag);
+      const title = document.createElement('div'); title.className = 'title'; title.textContent = b.when;
+      const body = document.createElement('div'); body.className = 'muted';
+      body.textContent = (out.isOwner ? 'LINE: ' + b.name + ' · ' : '') + 'เรื่อง: ' + b.topic;
+      card.append(tagWrap, title, body);
+      if (!out.isOwner && b.status === 'pending') {
+        const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'primary'; ok.textContent = 'ยืนยันนัด';
+        ok.onclick = () => runAction('confirm', b.id);
+        card.append(ok);
+      }
+      const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'ghost';
+      cancel.textContent = out.isOwner ? 'ขอเลื่อนนัดนี้' : 'ขอยกเลิกนัด';
+      cancel.onclick = () => askCancel(b.id, out.isOwner);
+      card.append(cancel);
+      box.append(card);
+    });
+    $('to-book').hidden = out.isOwner;
+    show('v-my');
+  } catch (err) { fail(err); }
+}
+
+function askCancel(id, isOwner) {
+  message(isOwner ? 'ขอเลื่อนนัด' : 'ยกเลิกนัด', isOwner ? 'ยืนยันการขอเลื่อนนัดนี้ใช่ไหม' : 'ยืนยันการยกเลิกนัดนี้ใช่ไหม',
+    isOwner ? 'ระบบจะลบนัดออกจากปฏิทิน แจ้งลูกค้าให้เลือกเวลาใหม่ และไม่นับเป็นการผิดนัดของลูกค้า'
+      : 'การยกเลิกจะถูกนับ 1 ครั้ง ยกเลิกหรือผิดนัดได้ไม่เกิน 2 ครั้ง ครั้งที่ 3 จะไม่มีสิทธิ์ทำนัดอีก',
+    { label: isOwner ? 'ยืนยันขอเลื่อน' : 'ยืนยันยกเลิกนัด', run: () => runAction('cancel', id) },
+    { label: 'ไม่ยกเลิก กลับไปก่อน', run: openMy });
+}
+
+async function runAction(action, id) {
+  show('v-loading');
+  try {
+    const out = await api(action, { id: id });
+    const tags = { confirm: 'ยืนยันแล้ว', cancel: 'ยกเลิกแล้ว', noshow: 'บันทึกแล้ว' };
+    message(tags[action], out.message, out.booking ? out.booking.when : '',
+      { label: 'ดูนัดของฉัน', run: openMy }, { label: 'ปิดหน้านี้', run: () => liff.closeWindow() });
+  } catch (err) { fail(err); }
+}
+
+// ---------- เริ่มทำงาน ----------
+async function main() {
+  try {
+    await liff.init({ liffId: LIFF_ID });
+    if (!liff.isLoggedIn()) { liff.login({ redirectUri: location.href }); return; }
+    const profile = liff.getDecodedIDToken() || {};
+    const name = profile.name || 'คุณ';
+    $('who-name').textContent = 'จองในชื่อ ' + name;
+    $('who-initial').textContent = name.trim().charAt(0).toUpperCase();
+    $('book-title').textContent = 'นัดคุยกับ' + OWNER_NAME;
+    liff.getFriendship().then((f) => { $('friend-note').hidden = f.friendFlag; }).catch(() => {});
+
+    $('book-btn').onclick = submitBooking;
+    $('to-my').onclick = openMy;
+    $('to-book').onclick = openBooking;
+
+    const q = new URLSearchParams(location.search);
+    const action = q.get('action'), id = q.get('id');
+    if (q.get('whoami')) {
+      const me = await api('whoami');
+      return message('รหัสผู้ใช้ของคุณ', me.userId, 'คัดลอกรหัสนี้ไปใส่ใน Script Properties ชื่อ OWNER_USER_ID (ดู README ขั้นที่ 5)');
+    }
+    if (action === 'confirm' && id) return runAction('confirm', id);
+    if (action === 'noshow' && id) return runAction('noshow', id);
+    if (action === 'cancel' && id) {
+      const me = await api('my');
+      return askCancel(id, me.isOwner);
+    }
+    if (q.get('view') === 'my') return openMy();
+    return openBooking();
+  } catch (err) { fail(err); }
+}
+main();
+</script>
+</body>
+</html>
