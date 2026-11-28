@@ -234,7 +234,7 @@ async function openMy() {
         card.append(ok);
       }
       const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'ghost';
-      cancel.textContent = out.isOwner ? 'ขอเลื่อนนัดนี้' : 'ขอยกเลิกนัด';
+      cancel.textContent = out.isOwner ? 'ยกเลิก / ขอเลื่อนนัดนี้' : 'ยกเลิกนัดนี้';
       cancel.onclick = () => askCancel(b.id, out.isOwner);
       card.append(cancel);
       box.append(card);
@@ -245,11 +245,11 @@ async function openMy() {
 }
 
 function askCancel(id, isOwner) {
-  message(isOwner ? 'ขอเลื่อนนัด' : 'ยกเลิกนัด', isOwner ? 'ยืนยันการขอเลื่อนนัดนี้ใช่ไหม' : 'ยืนยันการยกเลิกนัดนี้ใช่ไหม',
+  message('ยังไม่ได้ยกเลิก', 'ต้องการยกเลิกนัดนี้ใช่ไหม',
     isOwner ? 'ระบบจะลบนัดออกจากปฏิทิน แจ้งลูกค้าให้เลือกเวลาใหม่ และไม่นับเป็นการผิดนัดของลูกค้า'
       : 'การยกเลิกจะถูกนับ 1 ครั้ง ยกเลิกหรือผิดนัดได้ไม่เกิน 2 ครั้ง ครั้งที่ 3 จะไม่มีสิทธิ์ทำนัดอีก',
-    { label: isOwner ? 'ยืนยันขอเลื่อน' : 'ยืนยันยกเลิกนัด', run: () => runAction('cancel', id) },
-    { label: 'ไม่ยกเลิก กลับไปก่อน', run: openMy });
+    { label: 'ใช่ ยกเลิกนัดนี้', run: () => runAction('cancel', id) },
+    { label: 'กลับไปหน้าก่อน', run: openMy });
 }
 
 async function runAction(action, id) {
@@ -282,7 +282,7 @@ async function main() {
     const action = q.get('action'), id = q.get('id');
     if (q.get('whoami')) {
       const me = await api('whoami');
-      return message('รหัสผู้ใช้ของคุณ', me.userId, 'คัดลอกรหัสนี้ไปใส่ใน Script Properties ชื่อ OWNER_USER_ID (ดู README ขั้นที่ 5)');
+      return message('รหัสผู้ใช้ของคุณ', me.userId, 'ส่งรหัสนี้ให้ผู้ดูแลระบบ เพื่อลงทะเบียนเป็นเจ้าของปฏิทิน');
     }
     if (action === 'confirm' && id) return runAction('confirm', id);
     if (action === 'noshow' && id) return runAction('noshow', id);
