@@ -262,6 +262,66 @@ async function runAction(action, id) {
   } catch (err) { fail(err); }
 }
 
+// ---------- การ์ดแนะนำตัว (ส่งจากไลน์ส่วนตัวของเจ้าของ) ----------
+const BASE_URL = 'https://onenightmiracle-lab.github.io/line-booking/';
+const OA_ID = '@957wbdfh';
+function comCard() {
+  const chip = (text, bg, color) => ({ type: 'box', layout: 'vertical', flex: 0, cornerRadius: 'xxl', backgroundColor: bg,
+    paddingTop: '2px', paddingBottom: '2px', paddingStart: '9px', paddingEnd: '9px',
+    contents: [{ type: 'text', text: text, size: 'xxs', weight: 'bold', color: color }] });
+  const row = (k, v, uri) => Object.assign({ type: 'box', layout: 'baseline', spacing: 'md',
+    contents: [{ type: 'text', text: k, size: 'xxs', color: '#D9A845', flex: 0 }, { type: 'text', text: v, size: 'sm', color: '#F2EBDD', flex: 1 }] },
+    uri ? { action: { type: 'uri', label: k, uri: uri } } : {});
+  const pill = (label, uri, bg, color, border) => Object.assign({ type: 'box', layout: 'vertical', cornerRadius: 'xxl', backgroundColor: bg,
+    paddingAll: '12px', action: { type: 'uri', label: label, uri: uri },
+    contents: [{ type: 'text', text: label, align: 'center', weight: 'bold', size: 'sm', color: color }] },
+    border ? { borderWidth: '1px', borderColor: border } : {});
+  return {
+    type: 'flex',
+    altText: 'การ์ดแนะนำตัว คุณมะลิ CEO One Night Miracle',
+    contents: {
+      type: 'bubble', size: 'mega',
+      hero: { type: 'image', url: BASE_URL + 'card-hero.jpg', size: 'full', aspectRatio: '286:150', aspectMode: 'cover',
+        action: { type: 'uri', label: 'จองเวลานัดหมาย', uri: 'https://liff.line.me/' + LIFF_ID } },
+      body: { type: 'box', layout: 'vertical', spacing: 'md', backgroundColor: '#131217', paddingAll: '18px', contents: [
+        { type: 'text', wrap: true, size: 'sm', color: '#F2EBDD',
+          text: 'มะลิ เจ้าของบริษัทที่ปรึกษาและให้คำแนะนำด้านการทำเว็บไซต์ และระบบภายในองค์กร โดยมีปัจจัยด้านระบบความปลอดภัยและ cybersecurity เป็นหลักค่ะ' },
+        { type: 'box', layout: 'horizontal', spacing: 'sm', contents: [
+          chip('เว็บไซต์', '#2A2112', '#D9A845'), chip('RED TEAM', '#3A1414', '#FF5A4E'), chip('BLUE TEAM', '#16223F', '#7BA2FF'), { type: 'filler' }] },
+        { type: 'box', layout: 'vertical', spacing: 'xs', cornerRadius: 'lg', borderWidth: '1px', borderColor: '#C9982E66',
+          backgroundColor: '#0B0B0E', paddingAll: '12px', contents: [
+            row('TEL', '082-986-1515', 'tel:0829861515'),
+            row('EMAIL', 'meawcin@gmail.com'),
+            row('LINE OA', OA_ID, 'https://line.me/R/ti/p/' + OA_ID)] },
+        { type: 'text', wrap: true, size: 'xs', color: '#A7ADBD', text: 'นัดคุยงานได้ จ–ศ 09:00–18:00 เลือกเวลาว่างเองได้เลยค่ะ' },
+        pill('จองเวลานัดหมาย', 'https://liff.line.me/' + LIFF_ID, '#A3375F', '#FFFFFF'),
+        pill('เพิ่มเพื่อน LINE OA', 'https://line.me/R/ti/p/' + OA_ID, '#0B0B0E', '#F6E3A1', '#C9982E')
+      ] }
+    }
+  };
+}
+
+async function openCard() {
+  const me = await api('my');
+  if (!me.isOwner) return openBooking();
+  const send = async () => {
+    try {
+      if (!liff.isApiAvailable('shareTargetPicker')) {
+        return message('ยังส่งการ์ดไม่ได้', 'LINE เวอร์ชันนี้ยังส่งการ์ดไม่ได้', 'กรุณาอัปเดตแอป LINE แล้วลองใหม่อีกครั้ง', { label: 'ลองอีกครั้ง', run: openCard });
+      }
+      const res = await liff.shareTargetPicker([comCard()], { isMultiple: true });
+      if (res) return message('ส่งแล้ว', 'ส่งการ์ดแนะนำตัวเรียบร้อย', 'การ์ดอยู่ในแชตที่เลือกแล้ว',
+        { label: 'ส่งให้คนอื่นอีก', run: send }, { label: 'ปิดหน้านี้', run: () => liff.closeWindow() });
+      return ask();
+    } catch (err) {
+      message('เกิดข้อผิดพลาด', 'ส่งการ์ดไม่สำเร็จ', (err && err.message) || 'กรุณาลองใหม่อีกครั้ง', { label: 'ลองอีกครั้ง', run: send });
+    }
+  };
+  const ask = () => message('การ์ดแนะนำตัว', 'ส่งการ์ดแนะนำตัวของคุณ', 'เลือกแชตที่ต้องการ การ์ดจะส่งในชื่อไลน์ของคุณเอง',
+    { label: 'เลือกคนที่จะส่ง', run: send }, { label: 'ปิดหน้านี้', run: () => liff.closeWindow() });
+  ask();
+}
+
 // ---------- เริ่มทำงาน ----------
 async function main() {
   try {
@@ -290,6 +350,7 @@ async function main() {
       const me = await api('my');
       return askCancel(id, me.isOwner);
     }
+    if (q.get('view') === 'card') return openCard();
     if (q.get('view') === 'my') return openMy();
     return openBooking();
   } catch (err) { fail(err); }
